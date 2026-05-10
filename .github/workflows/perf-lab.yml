@@ -1,0 +1,85 @@
+name: Perf Lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: Iterations per sample
+        required: false
+        default: '5000'
+      samples:
+        description: Samples
+        required: false
+        default: '2000'
+      warmup:
+        description: Warmup samples
+        required: false
+        default: '300'
+
+permissions:
+  contents: read
+
+jobs:
+  perf:
+    name: Perf / self-hosted linux x64 / Node ${{ matrix.node }}
+    runs-on: [self-hosted, linux, x64, perf]
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node:
+          - 20
+          - 22
+          - 24
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run verification
+        run: npm run check
+
+      - name: Capture Linux host metadata
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          uname -a || true
+          lscpu || true
+          cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor || true
+          cat /sys/devices/system/cpu/intel_pstate/no_turbo || true
+
+      - name: Capture macOS host metadata
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          sysctl -n machdep.cpu.brand_string || true
+          sysctl -n hw.ncpu || true
+          sw_vers || true
+
+      - name: Capture Windows host metadata
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Processor
+          Get-CimInstance Win32_OperatingSystem
+
+      - name: Run perf benchmark
+        run: node tools/bench.js ${{ inputs.iterations }} ${{ inputs.samples }} ${{ inputs.warmup }}
+
+      - name: Run benchmark guard
+        run: npm run bench:guard
+
+      - name: Upload perf reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-node-${{ matrix.node }}
+          path: reports/

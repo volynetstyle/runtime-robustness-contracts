@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "runtime-robustness-contracts",
   "version": "0.1.0",
   "private": true,
@@ -8,7 +8,11 @@
   "scripts": {
     "check": "node tools/verify.js",
     "bench": "node tools/bench.js",
-    "all": "node tools/verify.js && node tools/bench.js"
+    "bench:smoke": "node tools/bench.js 200 50 20",
+    "bench:ci": "node tools/bench.js 1000 300 100",
+    "bench:perf": "node tools/bench.js 5000 2000 300",
+    "bench:guard": "node tools/bench-guard.js",
+    "all": "npm run check && npm run bench"
   },
   "engines": {
     "node": ">=20"

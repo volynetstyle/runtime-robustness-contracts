@@ -1,0 +1,65 @@
+name: Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: Iterations per sample
+        required: false
+        default: '1000'
+      samples:
+        description: Samples
+        required: false
+        default: '1000'
+      warmup:
+        description: Warmup samples
+        required: false
+        default: '100'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    name: Benchmark / ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+        node:
+          - 20
+          - 22
+          - 24
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run verification
+        run: npm run check
+
+      - name: Run benchmark
+        run: node tools/bench.js ${{ inputs.iterations }} ${{ inputs.samples }} ${{ inputs.warmup }}
+
+      - name: Run benchmark guard
+        run: npm run bench:guard
+
+      - name: Upload benchmark reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ matrix.os }}-node-${{ matrix.node }}
+          path: reports/
