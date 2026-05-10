@@ -1,0 +1,83 @@
+{
+  "ok": true,
+  "staticFindings": [],
+  "contracts": [
+    "normal correctness matches baseline observable results",
+    "unsafe baseline fails after relevant prototype pollution",
+    "primordials and explicit-contract survive post-bootstrap pollution",
+    "pre-bootstrap pollution is outside the trusted bootstrap model",
+    "deliberately exposed internal objects remain outside the robustness model",
+    "pollution-sensitive checks also pass in isolated child processes",
+    "static policy rejects forbidden calls and accepts approved escape hatch"
+  ],
+  "matrix": [
+    {
+      "test": "normal correctness",
+      "baseline": "pass",
+      "primordials": "pass",
+      "explicitContract": "pass"
+    },
+    {
+      "test": "after Array.prototype.push pollution",
+      "baseline": "fail",
+      "primordials": "pass",
+      "explicitContract": "pass"
+    },
+    {
+      "test": "after Array.prototype.join pollution",
+      "baseline": "fail",
+      "primordials": "pass",
+      "explicitContract": "pass"
+    },
+    {
+      "test": "internal queue FIFO after pollution",
+      "baseline": "fail",
+      "primordials": "pass",
+      "explicitContract": "pass"
+    },
+    {
+      "test": "after Promise.resolve pollution",
+      "baseline": "fail",
+      "primordials": "pass",
+      "explicitContract": "pass"
+    },
+    {
+      "test": "mixed workload after pollution",
+      "baseline": "fail",
+      "primordials": "pass",
+      "explicitContract": "pass"
+    },
+    {
+      "test": "instanceof returned values",
+      "baseline": "pass",
+      "primordials": "pass",
+      "explicitContract": "pass"
+    },
+    {
+      "test": "no globalThis mutation",
+      "baseline": "pass",
+      "primordials": "pass",
+      "explicitContract": "pass"
+    },
+    {
+      "test": "literal prototypes shifted",
+      "baseline": "fail",
+      "primordials": "fail",
+      "explicitContract": "fail"
+    },
+    {
+      "test": "pre-bootstrap pollution protected",
+      "baseline": "outside-model",
+      "primordials": "outside-model",
+      "explicitContract": "outside-model"
+    },
+    {
+      "test": "exposed internal object protected",
+      "baseline": "outside-model",
+      "primordials": "outside-model",
+      "explicitContract": "outside-model"
+    }
+  ],
+  "securityClaim": "none",
+  "robustnessClaim": "selected internals keep working after post-bootstrap prototype pollution"
+}

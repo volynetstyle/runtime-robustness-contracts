@@ -1,0 +1,16 @@
+{
+  "name": "runtime-robustness-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Independent benchmark lab for explicit internal robustness contracts in JavaScript runtimes.",
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "check": "node tools/verify.js",
+    "bench": "node tools/bench.js",
+    "all": "node tools/verify.js && node tools/bench.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
